@@ -78,7 +78,7 @@ function render(items) {
   if (!grid) return;
   grid.innerHTML = items.map(product => `
 	<article class="product-card">
-	  <a href="product.html?id=${product.id}" class="product-link">
+	  <a href="product/${product.id}/" class="product-link">
 		<div class="product-image"><img src="${product.image}" alt="${product.name}" loading="lazy"></div>
 		<div class="product-info">
 		  <span class="product-category">${product.category}</span>
@@ -101,7 +101,8 @@ render(products);
 
 const initialSearch = new URLSearchParams(window.location.search).get("search");
 if (initialSearch && grid) {
-  if (searchInput) searchInput.value = initialSearch;
+  const searchField = document.getElementById("search-input");
+  if (searchField) searchField.value = initialSearch;
   const filtered = products.filter(product =>
     `${product.name} ${product.category}`.toLowerCase().includes(initialSearch.toLowerCase())
   );
@@ -115,7 +116,8 @@ if (searchForm && searchInput) {
 	event.preventDefault();
 	const query = searchInput.value.trim().toLowerCase();
 	if (!grid) {
-	  window.location.href = `index.html?search=${encodeURIComponent(query)}#catalog`;
+	  const catalogPath = window.location.pathname.includes("/product/") ? "../../index.html" : "index.html";
+	  window.location.href = `${catalogPath}?search=${encodeURIComponent(query)}#catalog`;
 	  return;
 	}
 	render(query ? products.filter(product => `${product.name} ${product.category}`.toLowerCase().includes(query)) : products);
@@ -125,13 +127,15 @@ if (searchForm && searchInput) {
 
 const detail = document.getElementById("product-detail");
 if (detail) {
-  const id = new URLSearchParams(window.location.search).get("id");
+  const productPathId = window.location.pathname.match(/\/product\/([^/]+)\/?$/)?.[1];
+  const id = new URLSearchParams(window.location.search).get("id") || productPathId;
   const product = products.find(item => item.id === id) || products[1];
+  const catalogPath = productPathId ? "../../index.html" : "index.html";
   document.title = `${product.name} — ATOMY Kazakhstan`;
   detail.innerHTML = `
 	<div class="detail-image"><img src="${product.image}" alt="${product.name}"></div>
 	<div class="detail-info">
-	  <a class="back-link" href="index.html#catalog">← Назад в каталог</a>
+	  <a class="back-link" href="${catalogPath}#catalog">← Назад в каталог</a>
 	  <span class="product-category">${product.category}</span>
 	  <h1>${product.name}</h1>
 	  ${priceMarkup(product)}
