@@ -86,5 +86,5 @@ for (const product of products) {
 
 const sitemapEntries = [siteUrl + "/", ...productUrls].map(url => `  <url><loc>${escapeHtml(url)}</loc></url>`).join("\n");
 fs.writeFileSync(path.join(outputDir, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapEntries}\n</urlset>\n`, "utf8");
-fs.writeFileSync(path.join(outputDir, "robots.txt"), `User-agent: *\nAllow: /\nSitemap: ${siteUrl}/sitemap.xml\n`, "utf8");
+fs.writeFileSync(path.join(outputDir, "robots.txt"), `User-agent: OAI-SearchBot\nAllow: /\n\nUser-agent: ChatGPT-User\nAllow: /\n\nUser-agent: GPTBot\nDisallow: /\n\nUser-agent: *\nAllow: /\n\nSitemap: ${siteUrl}/sitemap.xml\n`, "utf8");
 console.log(`Generated ${products.length} SEO product pages, sitemap.xml, and robots.txt`);

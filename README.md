@@ -18,6 +18,8 @@ python -m http.server 5500
 - Sitemap: https://atomyastanashop.kz/sitemap.xml
 - Robots: https://atomyastanashop.kz/robots.txt
 
+В `robots.txt` разрешён `OAI-SearchBot`, используемый для обнаружения страниц в поиске ChatGPT. `GPTBot` отдельно запрещён, чтобы не разрешать сбор сайта для обучения моделей. Правила обхода помогают поисковику получить доступ, но не гарантируют включение сайта в ответы или рекомендации.
+
 Для отправки sitemap в Google:
 
 1. Войдите в [Google Search Console](https://search.google.com/search-console/) со своего Google-аккаунта и добавьте ресурс типа **Домен** `atomyastanashop.kz`.
