@@ -10,5 +10,5 @@ window.atomySiteConfig = {
   ownerPosition: "Бизнес и красота 40+",
   ownerPhoto: "",
   banners: [],
-  bestsellerIds: ["f00101", "f60105", "f00829", "f02309", "f00523"]
+  bestsellerIds: ["f00101", "f60105", "f00829", "f02309", "f00523", "f00301", "f00505", "f00351"]
 };
