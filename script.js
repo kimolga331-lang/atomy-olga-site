@@ -3,7 +3,7 @@ const products = (window.catalogProducts || []).map(product => ({
   tags: [product.tag]
 }));
 
-const savedConfig = JSON.parse(localStorage.getItem("atomyAdminConfig") || "{}");
+const savedConfig = window.migrateAtomyAdminConfig(JSON.parse(localStorage.getItem("atomyAdminConfig") || "{}"));
 const config = { phone: "77011456111", whatsappMessage: "Здравствуйте, Ольга! Хочу узнать подробнее о продукции Atomy и возможностях бизнеса", instagram: "https://www.instagram.com/kimolga331/", tiktok: "https://www.tiktok.com/@user1368774507142", youtube: "https://www.youtube.com/@ОльгаКим-озэ", ...(window.atomySiteConfig || {}), ...savedConfig };
 
 function whatsappUrl(message) {

@@ -26,7 +26,7 @@
   <script src="site-config.js"></script>
   <script>
     const defaults=window.atomySiteConfig;
-    const saved=JSON.parse(localStorage.getItem("atomyAdminConfig")||"{}");
+    const saved=window.migrateAtomyAdminConfig(JSON.parse(localStorage.getItem("atomyAdminConfig")||"{}"));
     const config={...defaults,...saved};
     const fields={phone:"admin-phone",address:"admin-address",hours:"admin-hours",photo:"admin-photo",ownerName:"admin-owner",instagram:"admin-instagram",tiktok:"admin-tiktok",youtube:"admin-youtube"};
     Object.entries(fields).forEach(([key,id])=>document.getElementById(id).value=config[key]||"");

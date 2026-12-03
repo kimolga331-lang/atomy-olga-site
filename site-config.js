@@ -10,5 +10,19 @@ window.atomySiteConfig = {
   ownerPosition: "Бизнес и красота 40+",
   ownerPhoto: "",
   banners: [],
+  bestsellerIdsVersion: 2,
   bestsellerIds: ["f00101", "f60105", "f00829", "f02309", "f00523", "f00301", "f00505", "f00351"]
+};
+
+window.migrateAtomyAdminConfig = saved => {
+  const defaults = window.atomySiteConfig;
+  if (!Array.isArray(saved.bestsellerIds) || saved.bestsellerIdsVersion === defaults.bestsellerIdsVersion) return saved;
+
+  const migrated = {
+    ...saved,
+    bestsellerIds: [...new Set([...saved.bestsellerIds, ...defaults.bestsellerIds])],
+    bestsellerIdsVersion: defaults.bestsellerIdsVersion
+  };
+  localStorage.setItem("atomyAdminConfig", JSON.stringify(migrated));
+  return migrated;
 };
