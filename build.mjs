@@ -14,7 +14,7 @@ if (!Array.isArray(products) || products.length === 0) {
 
 fs.rmSync(outputDir, { recursive: true, force: true });
 fs.mkdirSync(outputDir, { recursive: true });
-for (const file of ["index.html", "product.html", "styles.css", "script.js", "catalog-data.js", "CNAME"]) {
+for (const file of ["index.html", "product.html", "styles.css", "script.js", "catalog-data.js", "site-config.js", "CNAME", "business.html", "tour.html", "office.html", "privacy.html", "terms.html", "admin.html"]) {
   fs.copyFileSync(file, path.join(outputDir, file));
 }
 
@@ -73,6 +73,7 @@ for (const product of products) {
     .replaceAll('href="index.html', 'href="../../index.html')
     .replace('<link rel="stylesheet" href="styles.css">', `<meta name="description" content="${escapeHtml(description)}">\n  <meta name="robots" content="index,follow,max-image-preview:large">\n  <link rel="canonical" href="${productUrl}">\n  <meta property="og:type" content="product">\n  <meta property="og:title" content="${escapeHtml(title)}">\n  <meta property="og:description" content="${escapeHtml(description)}">\n  <meta property="og:url" content="${productUrl}">\n  <meta property="og:image" content="${escapeHtml(image)}">\n  <script type="application/ld+json">${JSON.stringify(schema).replace(/</g, "\\u003c")}</script>\n  <link rel="stylesheet" href="../../styles.css">`)
     .replace('<script src="catalog-data.js"></script>', '<script src="../../catalog-data.js"></script>')
+    .replace('<script src="site-config.js"></script>', '<script src="../../site-config.js"></script>')
     .replace('<script src="script.js"></script>', '<script src="../../script.js"></script>')
     .replace(/<div class="container product-detail-grid" id="product-detail">[\s\S]*?<\/div>/, `<div class="container product-detail-grid" id="product-detail">${staticDetails}\n  </div>`);
 
@@ -84,7 +85,8 @@ for (const product of products) {
   productUrls.push(productUrl);
 }
 
-const sitemapEntries = [siteUrl + "/", ...productUrls].map(url => `  <url><loc>${escapeHtml(url)}</loc></url>`).join("\n");
+const staticPageUrls = ["business.html", "tour.html", "office.html", "privacy.html", "terms.html", "admin.html"].map(file => `${siteUrl}/${file}`);
+const sitemapEntries = [siteUrl + "/", ...staticPageUrls, ...productUrls].map(url => `  <url><loc>${escapeHtml(url)}</loc></url>`).join("\n");
 fs.writeFileSync(path.join(outputDir, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapEntries}\n</urlset>\n`, "utf8");
 fs.writeFileSync(path.join(outputDir, "robots.txt"), `User-agent: OAI-SearchBot\nAllow: /\n\nUser-agent: ChatGPT-User\nAllow: /\n\nUser-agent: GPTBot\nDisallow: /\n\nUser-agent: Googlebot\nAllow: /\n\nUser-agent: Google-Extended\nAllow: /\n\nUser-agent: *\nAllow: /\n\nSitemap: ${siteUrl}/sitemap.xml\n`, "utf8");
 console.log(`Generated ${products.length} SEO product pages, sitemap.xml, and robots.txt`);

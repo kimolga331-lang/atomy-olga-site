@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ru">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Административная панель — Atomy Astana Shop</title><link rel="stylesheet" href="styles.css"></head>
+<body>
+  <main class="admin-wrap">
+    <p class="eyebrow">Управление контентом</p><h1>Административная панель</h1>
+    <p>Настройки сохраняются в браузере и применяются к этому устройству. Для публикации на другом устройстве используйте экспорт и импорт JSON-конфигурации.</p>
+    <div class="admin-grid">
+      <section class="admin-card"><h2>Контакты и социальные сети</h2>
+        <label>Номер WhatsApp<input id="admin-phone" placeholder="77011456111"></label>
+        <label>Instagram<input id="admin-instagram"></label>
+        <label>TikTok<input id="admin-tiktok"></label>
+        <label>YouTube<input id="admin-youtube"></label>
+      </section>
+      <section class="admin-card"><h2>Офис и владелец</h2>
+        <label>Адрес офиса<input id="admin-address" placeholder="Уточняется"></label>
+        <label>Режим работы<input id="admin-hours"></label>
+        <label>Фото Ольги (URL)<input id="admin-photo" placeholder="https://"></label>
+        <label>Название канала/личного блока<input id="admin-owner" value="Ольга Ким"></label>
+      </section>
+      <section class="admin-card"><h2>Бестселлеры</h2><label>Коды товаров через запятую<input id="admin-bestsellers" placeholder="f00101, f60105"></label></section>
+      <section class="admin-card"><h2>Резервирование конфигурации</h2><p>Экспортируйте настройки и передайте их разработчику для записи в общий файл сайта.</p><div class="admin-actions"><button class="primary-button" id="admin-export" type="button">Экспорт JSON</button><button class="secondary-button" id="admin-import" type="button">Импорт JSON</button></div><input id="admin-import-file" type="file" accept=".json,application/json" hidden></section>
+    </div>
+    <div class="admin-actions" style="margin-top:20px"><button class="primary-button" id="admin-save" type="button">Сохранить</button><a class="secondary-button" href="index.html">На сайт</a></div>
+  </main>
+  <script src="site-config.js"></script>
+  <script>
+    const defaults=window.atomySiteConfig;
+    const saved=JSON.parse(localStorage.getItem("atomyAdminConfig")||"{}");
+    const config={...defaults,...saved};
+    const fields={phone:"admin-phone",address:"admin-address",hours:"admin-hours",photo:"admin-photo",ownerName:"admin-owner",instagram:"admin-instagram",tiktok:"admin-tiktok",youtube:"admin-youtube"};
+    Object.entries(fields).forEach(([key,id])=>document.getElementById(id).value=config[key]||"");
+    document.getElementById("admin-bestsellers").value=(config.bestsellerIds||[]).join(", ");
+    document.getElementById("admin-save").onclick=()=>{
+      const next={...config};
+      Object.entries(fields).forEach(([key,id])=>next[key]=document.getElementById(id).value.trim());
+      next.bestsellerIds=document.getElementById("admin-bestsellers").value.split(",").map(x=>x.trim()).filter(Boolean);
+      localStorage.setItem("atomyAdminConfig",JSON.stringify(next));
+      alert("Настройки сохранены в этом браузере.");
+    };
+    document.getElementById("admin-export").onclick=()=>{
+      const blob=new Blob([JSON.stringify(config,null,2)],{type:"application/json"});
+      const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="atomy-site-config.json";a.click();URL.revokeObjectURL(a.href);
+    };
+    document.getElementById("admin-import").onclick=()=>document.getElementById("admin-import-file").click();
+    document.getElementById("admin-import-file").onchange=async event=>{
+      const file=event.target.files[0];if(!file)return;
+      try{const next=JSON.parse(await file.text());localStorage.setItem("atomyAdminConfig",JSON.stringify(next));location.reload();}catch(error){alert("Не удалось прочитать JSON-файл.");}
+    };
+  </script>
+</body>
+</html>

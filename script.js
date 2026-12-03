@@ -1,7 +1,35 @@
-const products = window.catalogProducts.map(product => ({
+const products = (window.catalogProducts || []).map(product => ({
   ...product,
   tags: [product.tag]
 }));
+
+const savedConfig = JSON.parse(localStorage.getItem("atomyAdminConfig") || "{}");
+const config = { phone: "77011456111", whatsappMessage: "Здравствуйте, Ольга! Хочу узнать подробнее о продукции Atomy и возможностях бизнеса", instagram: "https://www.instagram.com/kimolga331/", tiktok: "https://www.tiktok.com/@user1368774507142", youtube: "https://www.youtube.com/@ОльгаКим-озэ", ...(window.atomySiteConfig || {}), ...savedConfig };
+
+function whatsappUrl(message) {
+  return `https://wa.me/${config.phone}?text=${encodeURIComponent(message || config.whatsappMessage)}`;
+}
+
+document.querySelectorAll(".wa-config").forEach(link => {
+  link.href = whatsappUrl();
+  link.target = "_blank";
+  link.rel = "noopener";
+});
+
+document.querySelectorAll(".social-top a, .footer-social a, .social-grid a").forEach(link => {
+  const label = link.getAttribute("aria-label") || link.textContent.trim();
+  if (/instagram/i.test(label) || link.classList.contains("instagram")) link.href = config.instagram;
+  if (/tiktok/i.test(label) || link.classList.contains("tiktok")) link.href = config.tiktok;
+  if (/youtube/i.test(label) || link.classList.contains("youtube")) link.href = config.youtube;
+  link.target = "_blank";
+  link.rel = "noopener";
+});
+
+const ownerPhoto = document.getElementById("owner-photo");
+if (ownerPhoto && config.ownerPhoto) {
+  ownerPhoto.style.backgroundImage = `linear-gradient(rgba(9,40,71,.08),rgba(9,40,71,.28)),url("${config.ownerPhoto}")`;
+  ownerPhoto.querySelector("span")?.remove();
+}
 
 function formatPrice(value) {
   return new Intl.NumberFormat("ru-RU", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value) + " ₸";
@@ -95,12 +123,66 @@ function render(items) {
 	</article>
   `).join("");
   emptyState.hidden = items.length !== 0;
+  if (items.length === 0) {
+    emptyState.textContent = currentFilter === "aza-mall"
+      ? "В каталоге пока нет товаров AZA MALL. Уточните ассортимент у Ольги."
+      : currentFilter
+        ? "В этой категории пока нет товаров."
+        : "По вашему запросу ничего не найдено.";
+  } else {
+    emptyState.textContent = "По вашему запросу ничего не найдено.";
+  }
 }
 
+let currentFilter = "";
 render(products);
+
+const bestsellers = document.getElementById("bestseller-grid");
+if (bestsellers) {
+  const bestsellerProducts = (config.bestsellerIds || [])
+    .map(id => products.find(product => product.id === id))
+    .filter(Boolean);
+  bestsellers.innerHTML = (bestsellerProducts.length ? bestsellerProducts : products.slice(0, 5)).map(product => `
+    <article class="product-card">
+      <a href="product/${product.id}/" class="product-link">
+        <div class="product-image"><img src="${product.image}" alt="${product.name}" loading="lazy"></div>
+        <div class="product-info">
+          <span class="product-category">${product.category}</span>
+          <h3>${product.name}</h3>
+          ${product.price ? `<div class="card-price"><span>До регистрации: <del>${formatPrice(product.oldPrice)}</del></span><strong>${formatPrice(product.price)}</strong></div>` : '<div class="card-price"><strong>Уточнить цену</strong></div>'}
+        </div>
+      </a>
+    </article>
+  `).join("");
+}
+
+function saveRecentProduct(id) {
+  const key = "atomyRecentProducts";
+  const recent = JSON.parse(localStorage.getItem(key) || "[]").filter(item => item !== id);
+  localStorage.setItem(key, JSON.stringify([id, ...recent].slice(0, 8)));
+}
+
+const recentGrid = document.getElementById("recent-grid");
+if (recentGrid) {
+  const recentIds = JSON.parse(localStorage.getItem("atomyRecentProducts") || "[]");
+  const recentProducts = recentIds.map(id => products.find(product => product.id === id)).filter(Boolean);
+  if (!recentProducts.length) {
+    document.getElementById("recently-viewed").hidden = true;
+  } else {
+    recentGrid.innerHTML = recentProducts.map(product => `
+      <article class="product-card">
+        <a href="product/${product.id}/" class="product-link">
+          <div class="product-image"><img src="${product.image}" alt="${product.name}" loading="lazy"></div>
+          <div class="product-info"><span class="product-category">${product.category}</span><h3>${product.name}</h3><strong>${product.price ? formatPrice(product.price) : "Уточнить цену"}</strong></div>
+        </a>
+      </article>
+    `).join("");
+  }
+}
 
 const initialSearch = new URLSearchParams(window.location.search).get("search");
 if (initialSearch && grid) {
+  currentFilter = "";
   const searchField = document.getElementById("search-input");
   if (searchField) searchField.value = initialSearch;
   const filtered = products.filter(product =>
@@ -120,6 +202,7 @@ if (searchForm && searchInput) {
 	  window.location.href = `${catalogPath}?search=${encodeURIComponent(query)}#catalog`;
 	  return;
 	}
+    currentFilter = "";
 	render(query ? products.filter(product => `${product.name} ${product.category}`.toLowerCase().includes(query)) : products);
 	document.getElementById("catalog").scrollIntoView({ behavior: "smooth" });
   });
@@ -130,6 +213,7 @@ if (detail) {
   const productPathId = window.location.pathname.match(/\/product\/([^/]+)\/?$/)?.[1];
   const id = new URLSearchParams(window.location.search).get("id") || productPathId;
   const product = products.find(item => item.id === id) || products[1];
+  saveRecentProduct(product.id);
   const catalogPath = productPathId ? "../../index.html" : "index.html";
   document.title = `${product.name} — ATOMY Kazakhstan`;
   detail.innerHTML = `
@@ -144,7 +228,7 @@ if (detail) {
 		${productDescription(product).map(paragraph => `<p>${paragraph}</p>`).join("")}
 		<div class="product-code">Код товара: ${product.code}</div>
 	  </section>
-	  <a class="primary-button whatsapp-button" href="https://wa.me/77011456111?text=${encodeURIComponent('Здравствуйте, Ольга! Хочу заказать товар: ' + product.name)}" target="_blank" rel="noopener">
+	  <a class="primary-button whatsapp-button" href="${whatsappUrl('Здравствуйте, Ольга! Хочу заказать товар: ' + product.name)}" target="_blank" rel="noopener">
 		<svg class="whatsapp-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3.5a12 12 0 0 0-10.3 18.1L4 28l6.6-1.7A12 12 0 1 0 16 3.5Z"/><path d="M12.1 10.4c-.3-.7-.7-.7-1-.7h-.8c-.3 0-.8.1-1.2.6-.4.4-1.5 1.4-1.5 3.4s1.5 3.9 1.7 4.2c.2.3 2.9 4.6 7.1 6.2 3.5 1.4 4.2 1.1 5 .9.8-.1 2.5-1 2.9-2 .4-1 .4-1.8.3-2-.1-.2-.4-.3-.9-.6-.5-.2-2.5-1.2-2.9-1.3-.4-.1-.7-.2-1 .3-.3.5-1.1 1.3-1.3 1.6-.2.3-.5.3-.9.1-.5-.2-1.9-.7-3.6-2.2-1.3-1.2-2.2-2.6-2.5-3.1-.3-.5 0-.7.2-.9.2-.2.5-.5.7-.8.2-.3.3-.5.5-.8.1-.3.1-.6 0-.8-.1-.2-.9-2.2-1.2-3Z"/></svg>
 		Заказать прямо сейчас
 	  </a>
@@ -152,27 +236,25 @@ if (detail) {
   `;
 }
 
-const categoryButton = document.getElementById("category-button");
-const categoryMenu = document.getElementById("category-menu");
-if (categoryButton && categoryMenu) {
-  categoryButton.addEventListener("click", () => {
-	const expanded = categoryButton.getAttribute("aria-expanded") === "true";
-	categoryButton.setAttribute("aria-expanded", String(!expanded));
-	categoryMenu.scrollIntoView({ behavior: "smooth", block: "start" });
-  });
-}
-
 document.querySelectorAll(".category-filter").forEach(link => {
   link.addEventListener("click", event => {
 	event.preventDefault();
 	const filter = link.dataset.filter;
-	document.querySelectorAll(".category-filter").forEach(item => item.classList.remove("active"));
-	document.querySelectorAll(`.category-filter[data-filter="${filter}"]`).forEach(item => item.classList.add("active"));
+    currentFilter = filter === "all" ? "" : filter;
+	document.querySelectorAll(".category-filter").forEach(item => {
+      const active = item.dataset.filter === filter;
+      item.classList.toggle("active", active);
+      if (active) item.setAttribute("aria-current", "true");
+      else item.removeAttribute("aria-current");
+    });
 
-	const filtered = filter === "all"
-	  ? products
-	  : products.filter(product => product.tags.includes(filter));
+	const filtered = filter === "all" ? products : products.filter(product => {
+      if (filter === "promo") return /^\s*\[\d{1,2}\//.test(product.name);
+      if (filter === "aza-mall") return product.category.toLowerCase().includes("aza mall");
+      if (filter === "chemohim") return product.name.toLowerCase().includes("хемохим");
+      return product.tags.includes(filter);
+    });
 	render(filtered);
-	document.getElementById("catalog").scrollIntoView({ behavior: "smooth" });
+	document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth", block: "start" });
   });
 });
