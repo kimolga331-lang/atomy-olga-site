@@ -14,7 +14,7 @@ if (!Array.isArray(products) || products.length === 0) {
 
 fs.rmSync(outputDir, { recursive: true, force: true });
 fs.mkdirSync(outputDir, { recursive: true });
-for (const file of ["index.html", "product.html", "styles.css", "script.js", "catalog-data.js", "site-config.js", "CNAME", "business.html", "tour.html", "office.html", "privacy.html", "terms.html", "admin.html"]) {
+for (const file of ["index.html", "product.html", "styles.css", "script.js", "catalog-data.js", "site-config.js", "CNAME", "business.html", "bestsellers.html", "tour.html", "office.html", "privacy.html", "terms.html", "admin.html"]) {
   fs.copyFileSync(file, path.join(outputDir, file));
 }
 
@@ -85,7 +85,7 @@ for (const product of products) {
   productUrls.push(productUrl);
 }
 
-const staticPageUrls = ["business.html", "tour.html", "office.html", "privacy.html", "terms.html", "admin.html"].map(file => `${siteUrl}/${file}`);
+const staticPageUrls = ["business.html", "bestsellers.html", "tour.html", "office.html", "privacy.html", "terms.html", "admin.html"].map(file => `${siteUrl}/${file}`);
 const sitemapEntries = [siteUrl + "/", ...staticPageUrls, ...productUrls].map(url => `  <url><loc>${escapeHtml(url)}</loc></url>`).join("\n");
 fs.writeFileSync(path.join(outputDir, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapEntries}\n</urlset>\n`, "utf8");
 fs.writeFileSync(path.join(outputDir, "robots.txt"), `User-agent: OAI-SearchBot\nAllow: /\n\nUser-agent: ChatGPT-User\nAllow: /\n\nUser-agent: GPTBot\nDisallow: /\n\nUser-agent: Googlebot\nAllow: /\n\nUser-agent: Google-Extended\nAllow: /\n\nUser-agent: *\nAllow: /\n\nSitemap: ${siteUrl}/sitemap.xml\n`, "utf8");
