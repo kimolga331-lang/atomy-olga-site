@@ -4,7 +4,7 @@ window.atomySiteConfig = {
   instagram: "https://www.instagram.com/kimolga331/",
   tiktok: "https://www.tiktok.com/@user1368774507142",
   youtube: "https://www.youtube.com/@ОльгаКим-озэ",
-  officeAddress: "ул. Габидена Мустафина, 21/2, Алматы район, Астана, Z00X8H3",
+  officeAddress: "ул. Габидена Мустафина, 21/2, Алматы район, г. Астана, Z00X8H3",
   officeHours: "Пн–Вс, 11:00–19:00",
   ownerName: "Ольга Ким",
   ownerPosition: "Бизнес и красота 40+",
