@@ -86,6 +86,11 @@ button, input { font: inherit; }
 .empty-state { padding: 30px; text-align: center; color: var(--muted); }
 .card-price { display: flex; flex-direction: column; gap: 5px; }
 .card-price span { color: var(--muted); font-size: 11px; }
+.card-price-row { display: flex; align-items: baseline; justify-content: space-between; gap: 5px; }
+.card-price-row span { min-width: 0; }
+.card-price-row del,
+.card-price-row strong { white-space: nowrap; }
+.card-price-row del { color: #667085; font-size: 12px; }
 .card-price strong { color: #e21d29; font-size: 17px; }
 .card-pv { margin-top: 9px; color: #2a97ad; font-size: 15px; font-weight: 800; }
 

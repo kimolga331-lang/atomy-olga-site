@@ -39,6 +39,17 @@ function formatPV(value) {
   return new Intl.NumberFormat("ru-RU").format(value) + " PV";
 }
 
+function cardPriceMarkup(product) {
+  if (!product.price) return '<div class="card-price"><strong>Уточнить цену</strong></div>';
+  return `
+    <div class="card-price">
+      <div class="card-price-row"><span>Цена до регистрации</span><del>${formatPrice(product.oldPrice)}</del></div>
+      <div class="card-price-row member-price"><span>Цена для участников</span><strong>${formatPrice(product.price)}</strong></div>
+    </div>
+    ${product.pv ? `<div class="card-pv">${formatPV(product.pv)}</div>` : ""}
+  `;
+}
+
 function priceMarkup(product) {
   if (!product.price) return '<div class="detail-price"><strong>Уточнить цену</strong></div>';
   return `
@@ -111,13 +122,7 @@ function render(items) {
 		<div class="product-info">
 		  <span class="product-category">${product.category}</span>
 		  <h3>${product.name}</h3>
-		  ${product.price ? `
-			<div class="card-price">
-			  <span>До регистрации: <del>${formatPrice(product.oldPrice)}</del></span>
-			  <strong>${formatPrice(product.price)}</strong>
-			</div>
-			${product.pv ? `<div class="card-pv">${formatPV(product.pv)}</div>` : ""}
-		  ` : '<div class="card-price"><strong>Уточнить цену</strong></div>'}
+		  ${cardPriceMarkup(product)}
 		</div>
 	  </a>
 	</article>
@@ -149,7 +154,7 @@ if (bestsellers) {
         <div class="product-info">
           <span class="product-category">${product.category}</span>
           <h3>${product.name}</h3>
-          ${product.price ? `<div class="card-price"><span>До регистрации: <del>${formatPrice(product.oldPrice)}</del></span><strong>${formatPrice(product.price)}</strong></div>` : '<div class="card-price"><strong>Уточнить цену</strong></div>'}
+          ${cardPriceMarkup(product)}
         </div>
       </a>
     </article>
@@ -173,7 +178,11 @@ if (recentGrid) {
       <article class="product-card">
         <a href="product/${product.id}/" class="product-link">
           <div class="product-image"><img src="${product.image}" alt="${product.name}" loading="lazy"></div>
-          <div class="product-info"><span class="product-category">${product.category}</span><h3>${product.name}</h3><strong>${product.price ? formatPrice(product.price) : "Уточнить цену"}</strong></div>
+          <div class="product-info">
+            <span class="product-category">${product.category}</span>
+            <h3>${product.name}</h3>
+            ${cardPriceMarkup(product)}
+          </div>
         </a>
       </article>
     `).join("");
