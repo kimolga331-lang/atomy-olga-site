@@ -72,7 +72,7 @@ for (const product of products) {
     .replace("<title>Товар — ATOMY Kazakhstan</title>", `<title>${escapeHtml(title)}</title>`)
     .replaceAll('href="index.html', 'href="../../index.html')
     .replace('<link rel="stylesheet" href="styles.css">', `<meta name="description" content="${escapeHtml(description)}">\n  <meta name="robots" content="index,follow,max-image-preview:large">\n  <link rel="canonical" href="${productUrl}">\n  <meta property="og:type" content="product">\n  <meta property="og:title" content="${escapeHtml(title)}">\n  <meta property="og:description" content="${escapeHtml(description)}">\n  <meta property="og:url" content="${productUrl}">\n  <meta property="og:image" content="${escapeHtml(image)}">\n  <script type="application/ld+json">${JSON.stringify(schema).replace(/</g, "\\u003c")}</script>\n  <link rel="stylesheet" href="../../styles.css">`)
-    .replace('<script src="catalog-data.js"></script>', '<script src="../../catalog-data.js"></script>')
+    .replace('<script src="catalog-data.js?v=3"></script>', '<script src="../../catalog-data.js?v=3"></script>')
     .replace('<script src="site-config.js"></script>', '<script src="../../site-config.js"></script>')
     .replace('<script src="script.js"></script>', '<script src="../../script.js"></script>')
     .replace(/<div class="container product-detail-grid" id="product-detail">[\s\S]*?<\/div>/, `<div class="container product-detail-grid" id="product-detail">${staticDetails}\n  </div>`);

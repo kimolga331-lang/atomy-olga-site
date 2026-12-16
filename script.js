@@ -259,7 +259,7 @@ document.querySelectorAll(".category-filter").forEach(link => {
 
 	const filtered = filter === "all" ? products : products.filter(product => {
       if (filter === "bestsellers") return (config.bestsellerIds || []).includes(product.id);
-      if (filter === "promo") return /^\s*\[\d{1,2}\//.test(product.name);
+      if (filter === "promo") return product.promo === true;
       if (filter === "aza-mall") return product.category.toLowerCase().includes("aza mall");
       if (filter === "chemohim") return product.name.toLowerCase().includes("хемохим");
       return product.tags.includes(filter);
