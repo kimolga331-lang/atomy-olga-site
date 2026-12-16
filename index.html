@@ -131,8 +131,25 @@
 			<h2>Рекомендуемые товары</h2>
 		  </div>
 		</div>
-		<div class="product-grid" id="product-grid"></div>
-		<p class="empty-state" id="empty-state" hidden>По вашему запросу ничего не найдено.</p>
+		<div class="catalog-layout">
+		  <aside class="catalog-sidebar" aria-label="Категории каталога">
+			<h3>Категории</h3>
+			<button class="mobile-category-toggle" type="button" aria-expanded="false" aria-controls="catalog-category-list">Категории <span aria-hidden="true">⌄</span></button>
+			<nav class="vertical-categories" id="catalog-category-list" aria-label="Фильтр по категориям">
+			  <a class="category-filter active" href="#catalog" data-filter="all" aria-current="true">Все товары</a>
+			  <a class="category-filter" href="#catalog" data-filter="bestsellers">Бестселлеры</a>
+			  <a class="category-filter" href="#catalog" data-filter="beauty">Красота</a>
+			  <a class="category-filter" href="#catalog" data-filter="health">Здоровье</a>
+			  <a class="category-filter" href="#catalog" data-filter="personal">Личная гигиена</a>
+			  <a class="category-filter" href="#catalog" data-filter="home">Товары для дома</a>
+			  <a class="category-filter" href="#catalog" data-filter="food">Продукты питания</a>
+			</nav>
+		  </aside>
+		  <div class="catalog-results">
+			<div class="product-grid" id="product-grid"></div>
+			<p class="empty-state" id="empty-state" hidden>По вашему запросу ничего не найдено.</p>
+		  </div>
+		</div>
 	  </div>
 	</section>
 

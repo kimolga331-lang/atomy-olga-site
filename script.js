@@ -249,12 +249,28 @@ document.querySelectorAll(".category-filter").forEach(link => {
     });
 
 	const filtered = filter === "all" ? products : products.filter(product => {
+      if (filter === "bestsellers") return (config.bestsellerIds || []).includes(product.id);
       if (filter === "promo") return /^\s*\[\d{1,2}\//.test(product.name);
       if (filter === "aza-mall") return product.category.toLowerCase().includes("aza mall");
       if (filter === "chemohim") return product.name.toLowerCase().includes("хемохим");
       return product.tags.includes(filter);
     });
 	render(filtered);
+	const categoryToggle = document.querySelector(".mobile-category-toggle");
+	const categoryList = document.getElementById("catalog-category-list");
+	if (categoryToggle && categoryList) {
+	  categoryList.classList.remove("open");
+	  categoryToggle.setAttribute("aria-expanded", "false");
+	}
 	document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth", block: "start" });
   });
 });
+
+const categoryToggle = document.querySelector(".mobile-category-toggle");
+const categoryList = document.getElementById("catalog-category-list");
+if (categoryToggle && categoryList) {
+  categoryToggle.addEventListener("click", () => {
+	const isOpen = categoryList.classList.toggle("open");
+	categoryToggle.setAttribute("aria-expanded", String(isOpen));
+  });
+}
