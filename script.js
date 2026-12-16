@@ -6,6 +6,28 @@ const products = (window.catalogProducts || []).map(product => ({
 const savedConfig = window.migrateAtomyAdminConfig(JSON.parse(localStorage.getItem("atomyAdminConfig") || "{}"));
 const config = { phone: "77011456111", whatsappMessage: "Здравствуйте, Ольга! Хочу узнать подробнее о продукции Atomy и возможностях бизнеса", instagram: "https://www.instagram.com/kimolga331/", tiktok: "https://www.tiktok.com/@user1368774507142", youtube: "https://www.youtube.com/@ОльгаКим-озэ", ...(window.atomySiteConfig || {}), ...savedConfig };
 
+const mobileShareButton = document.createElement("button");
+mobileShareButton.className = "mobile-share-button";
+mobileShareButton.type = "button";
+mobileShareButton.setAttribute("aria-label", "Поделиться страницей");
+mobileShareButton.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="m8.7 10.6 6.6-4.1M8.7 13.4l6.6 4.1"></path></svg><span>Поделиться</span>`;
+mobileShareButton.addEventListener("click", async () => {
+  const url = document.querySelector('link[rel="canonical"]')?.href || window.location.href;
+  const data = { title: document.title, text: document.title, url };
+  if (typeof navigator.share === "function") {
+    try {
+      await navigator.share(data);
+      return;
+    } catch (error) {
+      if (error.name === "AbortError") return;
+      console.error("Page sharing failed; opening WhatsApp as a fallback.", error);
+    }
+  }
+  const whatsappShareUrl = `https://wa.me/?text=${encodeURIComponent(`${data.title} ${url}`)}`;
+  window.location.assign(whatsappShareUrl);
+});
+document.body.appendChild(mobileShareButton);
+
 function whatsappUrl(message) {
   return `https://wa.me/${config.phone}?text=${encodeURIComponent(message || config.whatsappMessage)}`;
 }
