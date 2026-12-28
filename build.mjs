@@ -38,7 +38,7 @@ for (const product of products) {
   const productPath = path.join(outputDir, "product", product.id, "index.html");
   const productUrl = `${siteUrl}/product/${encodeURIComponent(product.id)}/`;
   const title = `${product.name} — каталог Atomy Kazakhstan`;
-  const description = `${product.name} от Atomy в категории «${product.category}». ${product.price ? `Цена для участников ${formatPrice(product.price)}.` : "Уточните актуальную цену."} Код товара ${product.code}.`;
+  const description = `${product.name} от Atomy в категории «${product.category}». Заказать продукцию в Астане. ${product.price ? `Цена для участников ${formatPrice(product.price)}.` : "Уточните актуальную цену."} Код товара ${product.code}.`;
   const image = product.image.startsWith("//") ? `https:${product.image}` : product.image;
   const schema = {
     "@context": "https://schema.org",
@@ -49,14 +49,21 @@ for (const product of products) {
     image,
     category: product.category,
     brand: { "@type": "Brand", name: "Atomy" },
-    url: productUrl
+    url: productUrl,
+    offers: product.price ? {
+      "@type": "Offer",
+      priceCurrency: "KZT",
+      price: product.price,
+      availability: "https://schema.org/InStock",
+      url: productUrl
+    } : undefined
   };
   const staticDetails = `
     <div class="detail-image"><img src="${escapeHtml(image)}" alt="${escapeHtml(product.name)}"></div>
     <div class="detail-info">
       <a class="back-link" href="../../index.html#catalog">← Назад в каталог</a>
       <span class="product-category">${escapeHtml(product.category)}</span>
-      <h1>${escapeHtml(product.name)}</h1>
+      <h1>${escapeHtml(product.name)} — купить в Астане</h1>
       ${product.price ? `<div class="detail-price"><span>Цена до регистрации</span><del>${formatPrice(product.oldPrice)}</del></div><div class="detail-price member-price"><span>Цена для участников</span><strong>${formatPrice(product.price)}</strong></div>` : `<div class="detail-price"><strong>Уточнить цену</strong></div>`}
       ${product.pv ? `<div class="pv-price">${new Intl.NumberFormat("ru-RU").format(product.pv)} PV</div>` : ""}
       <section class="description-panel" aria-labelledby="description-heading">
@@ -71,10 +78,10 @@ for (const product of products) {
   let page = template
     .replace("<title>Товар — ATOMY Kazakhstan</title>", `<title>${escapeHtml(title)}</title>`)
     .replaceAll('href="index.html', 'href="../../index.html')
-    .replace('<link rel="stylesheet" href="styles.css?v=4">', `<meta name="description" content="${escapeHtml(description)}">\n  <meta name="robots" content="index,follow,max-image-preview:large">\n  <link rel="canonical" href="${productUrl}">\n  <meta property="og:type" content="product">\n  <meta property="og:title" content="${escapeHtml(title)}">\n  <meta property="og:description" content="${escapeHtml(description)}">\n  <meta property="og:url" content="${productUrl}">\n  <meta property="og:image" content="${escapeHtml(image)}">\n  <script type="application/ld+json">${JSON.stringify(schema).replace(/</g, "\\u003c")}</script>\n  <link rel="stylesheet" href="../../styles.css?v=4">`)
+    .replace('<link rel="stylesheet" href="styles.css?v=5">', `<meta name="description" content="${escapeHtml(description)}">\n  <meta name="robots" content="index,follow,max-image-preview:large">\n  <link rel="canonical" href="${productUrl}">\n  <meta property="og:type" content="product">\n  <meta property="og:title" content="${escapeHtml(title)}">\n  <meta property="og:description" content="${escapeHtml(description)}">\n  <meta property="og:url" content="${productUrl}">\n  <meta property="og:image" content="${escapeHtml(image)}">\n  <script type="application/ld+json">${JSON.stringify(schema).replace(/</g, "\\u003c")}</script>\n  <link rel="stylesheet" href="../../styles.css?v=5">`)
     .replace('<script src="catalog-data.js?v=3"></script>', '<script src="../../catalog-data.js?v=3"></script>')
     .replace('<script src="site-config.js"></script>', '<script src="../../site-config.js"></script>')
-    .replace('<script src="script.js?v=4"></script>', '<script src="../../script.js?v=4"></script>')
+    .replace('<script src="script.js?v=5"></script>', '<script src="../../script.js?v=5"></script>')
     .replace(/<div class="container product-detail-grid" id="product-detail">[\s\S]*?<\/div>/, `<div class="container product-detail-grid" id="product-detail">${staticDetails}\n  </div>`);
 
   if (page === template) {

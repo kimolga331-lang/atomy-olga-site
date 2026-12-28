@@ -72,6 +72,12 @@ button, input { font: inherit; }
 .section { padding: 74px 0; }
 .section-heading { display: flex; justify-content: space-between; align-items: end; margin-bottom: 28px; }
 .section-heading h2 { margin: 0; font-size: 30px; letter-spacing: -1px; }
+.catalog-seo-copy { max-width: 860px; margin: -12px 0 28px; color: var(--muted); line-height: 1.75; }
+.faq-section { background: #f7fafb; }
+.faq-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 16px; }
+.faq-grid details { padding: 20px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+.faq-grid summary { color: var(--blue); font-weight: 800; cursor: pointer; }
+.faq-grid p { margin: 14px 0 0; color: var(--muted); font-size: 13px; line-height: 1.75; }
 .product-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
 .product-card { border: 1px solid var(--line); background: #fff; transition: transform .2s, box-shadow .2s; }
 .product-card:hover { transform: translateY(-3px); box-shadow: 0 12px 30px rgba(31, 61, 88, .08); }
@@ -159,6 +165,7 @@ button, input { font: inherit; }
   .trust-grid { grid-template-columns: 1fr; }
   .trust-grid article, .trust-grid article:not(:first-child) { border-right: 0; border-bottom: 1px solid var(--line); padding: 24px 0; }
   .trust-grid article:last-child { border-bottom: 0; }
+  .faq-grid { grid-template-columns: 1fr; }
   .footer-inner { flex-direction: column; justify-content: center; gap: 18px; text-align: center; }
   .product-detail-grid { grid-template-columns: 1fr; gap: 20px; }
   .detail-image { min-height: 300px; }
